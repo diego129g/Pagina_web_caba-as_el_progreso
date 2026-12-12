@@ -155,4 +155,23 @@ class ExtraSerializer(serializers.ModelSerializer):
 class CabanaSerializer(serializers.ModelSerializer):
     class Meta:
         model = Cabana
-        fields = ['nombre', 'activa', 'descripcion']
+        fields = ['id', 'nombre', 'activa', 'descripcion']
+
+
+class ClienteSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Cliente
+        fields = ['id', 'nombre', 'documento', 'telefono', 'creado_at']
+        read_only_fields = ['creado_at']
+
+    def validate_documento(self, value):
+        value = value.strip()
+        if not value:
+            raise serializers.ValidationError('El documento es obligatorio.')
+        return value
+
+    def validate_nombre(self, value):
+        value = value.strip()
+        if not value:
+            raise serializers.ValidationError('El nombre es obligatorio.')
+        return value

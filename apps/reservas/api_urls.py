@@ -1,7 +1,8 @@
 from django.urls import path
 from apps.reservas.api_views import (ReservaListCreateAPIView, TemporadaDetailView,
 ReservaDetailView, PlanListCreateView, PlanDetailView, CabanaListCreateView,
-CabanaDetailView, ExtraListCreateView, ExtraDetailView, TemporadaListCreateView, TarifaListCreateView, TarifaDetailView)
+CabanaDetailView, ExtraListCreateView, ExtraDetailView, TemporadaListCreateView, TarifaListCreateView, TarifaDetailView,
+ClienteListCreateView, ClienteDetailView)
 
 urlpatterns = [
     path('reservas/', ReservaListCreateAPIView.as_view()),
@@ -16,4 +17,6 @@ urlpatterns = [
     path('temporadas/<int:pk>/', TemporadaDetailView.as_view()),
     path('tarifas/', TarifaListCreateView.as_view()),
     path('tarifas/<int:pk>/', TarifaDetailView.as_view()),
+    path('clientes/', ClienteListCreateView.as_view()),
+    path('clientes/<int:pk>/', ClienteDetailView.as_view()),
 ]
