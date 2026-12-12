@@ -56,3 +56,45 @@ class NotificacionReservaApiTests(TestCase):
         r = self.api.post('/api/reservas/', self.datos, format='json')
         self.assertEqual(r.status_code, 201)
         self.assertEqual(Reserva.objects.count(), 1)
+
+    def _crear(self, **cambios):
+        return Reserva.objects.create(
+            cliente=self.cliente, cabana=self.cabana, tarifa=self.tarifa,
+            fecha_inicio=self.datos['fecha_inicio'], fecha_fin=self.datos['fecha_fin'], **cambios)
+
+    def test_editar_reserva_confirmada_reenvia_el_resumen(self, enviar_api, enviar_signal):
+        reserva = self._crear(estado='confirmada')
+        nueva_entrada = datetime.date.today() + datetime.timedelta(days=20)
+        datos = dict(self.datos, fecha_inicio=nueva_entrada.isoformat(),
+                     fecha_fin=(nueva_entrada + datetime.timedelta(days=1)).isoformat())
+        r = self.api.put(f'/api/reservas/{reserva.id}/', datos, format='json')
+        self.assertEqual(r.status_code, 200, r.data)
+        enviar_api.assert_called_once()
+        telefono, mensaje = enviar_api.call_args.args
+        self.assertEqual(telefono, '573001112233')
+        self.assertIn('Decoración', mensaje)  # con los extras nuevos
+        enviar_signal.assert_not_called()
+
+    def test_cambio_parcial_de_una_confirmada_tambien_avisa(self, enviar_api, enviar_signal):
+        reserva = self._crear(estado='confirmada')
+        r = self.api.patch(f'/api/reservas/{reserva.id}/', {'notas': 'Llega tarde'}, format='json')
+        self.assertEqual(r.status_code, 200, r.data)
+        enviar_api.assert_called_once()
+        enviar_signal.assert_not_called()
+
+    def test_cancelar_envia_aviso_de_cancelacion_una_sola_vez(self, enviar_api, enviar_signal):
+        reserva = self._crear(estado='confirmada')
+        r = self.api.patch(f'/api/reservas/{reserva.id}/', {'estado': 'cancelada'}, format='json')
+        self.assertEqual(r.status_code, 200, r.data)
+        enviar_api.assert_called_once()
+        self.assertIn('cancelada', enviar_api.call_args.args[1])
+        enviar_api.reset_mock()
+        self.api.patch(f'/api/reservas/{reserva.id}/', {'notas': 'x'}, format='json')
+        enviar_api.assert_not_called()  # ya estaba cancelada
+        enviar_signal.assert_not_called()
+
+    def test_editar_pendiente_no_avisa(self, enviar_api, enviar_signal):
+        reserva = self._crear(estado='pendiente')
+        self.api.patch(f'/api/reservas/{reserva.id}/', {'notas': 'x'}, format='json')
+        enviar_api.assert_not_called()
+        enviar_signal.assert_not_called()

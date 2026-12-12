@@ -7,7 +7,7 @@ from apps.reservas.models import Reserva,Plan,Cabana,Extra,Temporada,Tarifa,Clie
 from apps.reservas.serializers import ReservaSerializer,PlanSerializer,CabanaSerializer,ExtraSerializer,TemporadaSerializer,TarifaSerializer,ClienteSerializer
 from rest_framework.exceptions import ValidationError
 from django.db.models import ProtectedError
-from apps.notificaciones.whatsapp import enviar_whatsapp, generar_mensaje_reserva
+from apps.notificaciones.whatsapp import _mensaje_cancelada, enviar_whatsapp, generar_mensaje_reserva
 
 logger = logging.getLogger(__name__)
 
@@ -46,6 +46,32 @@ class ReservaListCreateAPIView(generics.ListCreateAPIView):
 class ReservaDetailView(generics.RetrieveUpdateDestroyAPIView):
     queryset = Reserva.objects.select_related('cliente', 'cabana', 'tarifa').all()
     serializer_class = ReservaSerializer
+
+    def perform_update(self, serializer):
+        reserva = serializer.instance
+        # De la base y no de la instancia: ReservaSerializer.validate() ya
+        # le copió los valores nuevos para validar.
+        estado_anterior = Reserva.objects.filter(pk=reserva.pk).values_list('estado', flat=True).first()
+        # El aviso se envía aquí, con los extras ya actualizados; la señal
+        # no debe enviar otro.
+        reserva._skip_notificacion = True
+        with transaction.atomic():
+            reserva = serializer.save()
+
+        # Igual que el panel web (ReservaService.editar_reserva): si la reserva
+        # queda confirmada se reenvía el resumen (por si cambiaron fechas,
+        # cabaña, extras...); si pasa a cancelada se avisa la cancelación.
+        try:
+            if reserva.estado == 'confirmada':
+                mensaje = generar_mensaje_reserva(reserva)
+            elif reserva.estado == 'cancelada' and estado_anterior != 'cancelada':
+                mensaje = _mensaje_cancelada(reserva)
+            else:
+                mensaje = None
+            if mensaje:
+                enviar_whatsapp(reserva.cliente.telefono, mensaje)
+        except Exception:
+            logger.exception("Error notificando por WhatsApp la reserva #%s", reserva.id)
 
 class PlanListCreateView(generics.ListCreateAPIView):
     queryset = Plan.objects.all()
