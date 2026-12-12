@@ -8,6 +8,7 @@ from django.core.exceptions import ValidationError
 from django.http import JsonResponse, QueryDict
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse, reverse_lazy
+from django.utils.dateparse import parse_date
 from .mixins import AdminRequiredMixin
 from apps.reservas.models import Reserva, Cliente, Cabana, Tarifa, Extra
 
@@ -75,7 +76,15 @@ class ReservasListView(AdminRequiredMixin, ListView):
         if cabana:
             qs = qs.filter(cabana_id=cabana)
         if fecha:
-            qs = qs.filter(fecha_inicio__date=fecha)
+            # fecha_inicio es un DateField: se compara directo (el lookup
+            # __date solo existe en DateTimeField). Una fecha mal formada
+            # se ignora en lugar de provocar un error 500.
+            try:
+                fecha = parse_date(fecha)
+            except ValueError:
+                fecha = None
+            if fecha:
+                qs = qs.filter(fecha_inicio=fecha)
         return qs
 
     def get_context_data(self, **kwargs):
