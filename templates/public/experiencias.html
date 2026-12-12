@@ -4,7 +4,7 @@
 {% block content %}
 
 <section class="page-hero">
-    <h1><strong>Experiencias</strong></h1>
+    <h1>Experiencias</h1>
     <p>Momentos que recordarás para siempre</p>
 </section>
 
@@ -12,22 +12,18 @@
     <div class="container">
         <div class="experiencias-grid">
             <div class="experiencia-card">
-                <div class="experiencia-card__icon">🌅</div>
                 <h3>Amanecer en la montaña</h3>
                 <p>Despierta temprano y contempla uno de los amaneceres más espectaculares desde tu cabaña.</p>
             </div>
             <div class="experiencia-card">
-                <div class="experiencia-card__icon">🥂</div>
                 <h3>Cena especial</h3>
                 <p>Una cena íntima preparada especialmente para ti y tu pareja en un entorno mágico.</p>
             </div>
             <div class="experiencia-card">
-                <div class="experiencia-card__icon">🛁</div>
                 <h3>Noche de spa</h3>
                 <p>Relájate con una noche de spa completa con jacuzzi.</p>
             </div>
             <div class="experiencia-card">
-                <div class="experiencia-card__icon">📸</div>
                 <h3>Sesión fotográfica</h3>
                 <p>Inmortaliza tus momentos especiales con una sesión fotográfica en nuestros paisajes.</p>
             </div>
@@ -62,7 +58,7 @@
                 <div class="comentario-form-respuesta" id="respuesta-form-{{ comentario.id }}" style="display:none;">
                     <input type="text" class="comentario-form__input" placeholder="Tu nombre" maxlength="100">
                     <input type="email" class="comentario-form__input" placeholder="Tu correo electrónico">
-                    <textarea class="comentario-form__textarea" placeholder="Escribe tu respuesta..." maxlength="1000" rows="3"></textarea>
+                    <textarea class="comentario-form__textarea" placeholder="Escribe tu respuesta" maxlength="1000" rows="3"></textarea>
                     <div class="comentario-form__acciones">
                         <button class="btn btn--primary btn--sm comentario__btn-enviar-respuesta" data-parent="{{ comentario.id }}">Enviar respuesta</button>
                         <button class="btn btn--outline btn--sm comentario__btn-cancelar-respuesta" data-parent="{{ comentario.id }}">Cancelar</button>
@@ -103,7 +99,7 @@
                         <input type="text" class="comentario-form__input" name="nombre" placeholder="Tu nombre" maxlength="100" required>
                         <input type="email" class="comentario-form__input" name="correo" placeholder="Tu correo electrónico" required>
                     </div>
-                    <textarea class="comentario-form__textarea" name="texto" placeholder="Cuéntanos tu experiencia en Cabañas El Progreso..." maxlength="1000" rows="4" required></textarea>
+                    <textarea class="comentario-form__textarea" name="texto" placeholder="Cuéntanos cómo fue tu estadía" maxlength="1000" rows="4" required></textarea>
                 </div>
                 <div class="comentarios-form__footer">
                     <button type="submit" class="btn btn--primary">Publicar comentario</button>

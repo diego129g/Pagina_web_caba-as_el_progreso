@@ -5,62 +5,52 @@
 
 <!-- Hero -->
 <section class="hero" aria-label="Bienvenida">
-    <div class="hero__content">
-        <span class="hero__tag">🌿 Desconecta · Respira · Disfruta</span>
-        <h1 class="hero__title">
-            <strong>Descubre la naturaleza.</strong><br>
-            <em>Vive la experiencia.</em>
-        </h1>
-        <p class="hero__subtitle">
-            Disfruta de nuestras cabañas rodeadas de naturaleza,
-            con todas las comodidades para una estancia inolvidable en pareja.
-        </p>
-        <div class="hero__actions">
-            <a href="{% url 'nueva_reserva' %}" class="btn btn--primary">
-                📅 Reservar Ahora
-            </a>
-            <a href="{% url 'cabanas' %}" class="btn btn--secondary">
-                Ver Cabañas
-            </a>
+    <div class="container hero__inner">
+        <div class="hero__content">
+            <h1 class="hero__title">Una cabaña para dos en las montañas de Barbosa</h1>
+            <p class="hero__subtitle">
+                Disfruta de nuestras cabañas rodeadas de naturaleza,
+                con todas las comodidades para una estancia inolvidable en pareja.
+            </p>
+            <div class="hero__actions">
+                <a href="{% url 'nueva_reserva' %}" class="btn btn--primary">Reservar</a>
+                <a href="{% url 'cabanas' %}" class="btn btn--secondary">Ver cabañas</a>
+            </div>
         </div>
-        <div class="hero__scroll" aria-hidden="true">
-            <span>Descubrir más</span>
-        </div>
+        <figure class="hero__foto arco">
+            <img src="https://puajtqqoskkmqiyzlrvm.supabase.co/storage/v1/object/public/Cabanas-el-progreso/Cabanas/Mirador/20260213_175646.webp"
+                 alt="Terraza con hamaca de la Cabaña el Mirador frente a las montañas"
+                 width="960" height="720"
+                 fetchpriority="high"
+                 decoding="async">
+        </figure>
     </div>
 </section>
 
 <!-- Servicios destacados -->
 <section class="servicios-home" aria-labelledby="servicios-titulo">
     <div class="container">
-        <span class="section__tag">Todo lo que necesitas para descansar</span>
-        <h2 class="section__title" id="servicios-titulo">
-            Servicios pensados <strong>para ti</strong>
-        </h2>
-        <p class="section__subtitle">
-            Cada detalle está diseñado para que tu estadía sea perfecta
-        </p>
+        <div class="section__head">
+            <h2 class="section__title" id="servicios-titulo">Servicios pensados para ti</h2>
+            <p class="section__subtitle">Cada detalle está pensado para que tu estadía sea perfecta</p>
+        </div>
         <div class="servicios-home__grid">
             <div class="servicio-card">
-                <span class="servicio-card__icon">🏡</span>
                 <h3>Alojamiento</h3>
                 <p>Cabañas equipadas para tu comodidad y descanso.</p>
             </div>
             <div class="servicio-card">
-                <span class="servicio-card__icon">🏊</span>
                 <h3>Piscina</h3>
                 <p>Relájate rodeado de naturaleza.</p>
             </div>
             <div class="servicio-card">
-                <span class="servicio-card__icon">🛁</span>
                 <h3>Jacuzzi</h3>
                 <p>Momentos únicos de relax.</p>
             </div>
             <div class="servicio-card">
-                <span class="servicio-card__icon">🍽️</span>
                 <h3>Alimentación</h3>
                 <p>Platillos preparados para ti.</p>
             </div>
-            
         </div>
     </div>
 </section>
@@ -68,34 +58,23 @@
 <!-- Por qué elegirnos -->
 <section class="por-que" aria-labelledby="porque-titulo">
     <div class="container">
+        <h2 class="visually-hidden" id="porque-titulo">Por qué elegirnos</h2>
         <div class="por-que__grid">
             <div class="por-que__item">
-                <span class="icon"></span>
-                <div>
-                    <h4>Entorno Natural</h4>
-                    <p>Rodeado de montañas y aire puro</p>
-                </div>
+                <h3>Entorno natural</h3>
+                <p>Rodeado de montañas y aire puro</p>
             </div>
             <div class="por-que__item">
-                <span class="icon"></span>
-                <div>
-                    <h4>Atención Personalizada</h4>
-                    <p>Te hacemos sentir como en casa</p>
-                </div>
+                <h3>Atención personalizada</h3>
+                <p>Te hacemos sentir como en casa</p>
             </div>
             <div class="por-que__item">
-                <span class="icon"></span>
-                <div>
-                    <h4>Seguridad</h4>
-                    <p>Tu tranquilidad es nuestra prioridad</p>
-                </div>
+                <h3>Seguridad</h3>
+                <p>Tu tranquilidad es nuestra prioridad</p>
             </div>
             <div class="por-que__item">
-                <span class="icon"></span>
-                <div>
-                    <h4>Reservas Fáciles</h4>
-                    <p>Rápido, seguro y sin complicaciones</p>
-                </div>
+                <h3>Reservas fáciles</h3>
+                <p>Rápido, seguro y sin complicaciones</p>
             </div>
         </div>
     </div>

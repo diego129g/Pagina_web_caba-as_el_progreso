@@ -3,12 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#042C53">
+    <meta name="theme-color" content="#17322B">
     <title>{% block title %}Cabañas El Progreso{% endblock %}</title>
     {% load static %}
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400;1,600&family=DM+Sans:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,300..600,100&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{% static 'css/public.css' %}">
     {% block extra_css %}{% endblock %}
 </head>
@@ -17,7 +17,7 @@
     <!-- ── Navbar ── -->
     <nav class="navbar" role="navigation" aria-label="Navegación principal">
         <div class="navbar__logo">
-            <a href="{% url 'home' %}">Cabañas <span>El Progreso</span></a>
+            <a href="{% url 'home' %}">Cabañas El Progreso</a>
         </div>
 
         <ul class="navbar__links" role="list">
@@ -30,7 +30,7 @@
             <li><a href="{% url 'contacto' %}">Contacto</a></li>
         </ul>
 
-        <a href="{% url 'nueva_reserva' %}" class="navbar__cta">📅 Reservar</a>
+        <a href="{% url 'nueva_reserva' %}" class="navbar__cta">Reservar</a>
 
         <button class="navbar__hamburger"
                 id="navbar-hamburger"
@@ -45,18 +45,19 @@
 
     <!-- ── Menú móvil ── -->
     <div class="navbar__mobile-menu" id="navbar-mobile-menu" role="dialog" aria-label="Menú de navegación">
-        <a href="{% url 'home' %}">🏠 Inicio</a>
-        <a href="{% url 'cabanas' %}">🏡 Cabañas</a>
-        <a href="{% url 'servicios' %}">✨ Servicios</a>
-        <a href="{% url 'galeria' %}">📸 Galería</a>
-        <a href="{% url 'experiencias' %}">🌿 Experiencias</a>
-        <a href="{% url 'nosotros' %}">👋 Nosotros</a>
-        <a href="{% url 'contacto' %}">📞 Contacto</a>
-        <a href="{% url 'nueva_reserva' %}" class="mobile-cta">📅 Reservar Ahora</a>
+        <a href="{% url 'home' %}">Inicio</a>
+        <a href="{% url 'cabanas' %}">Cabañas</a>
+        <a href="{% url 'servicios' %}">Servicios</a>
+        <a href="{% url 'galeria' %}">Galería</a>
+        <a href="{% url 'experiencias' %}">Experiencias</a>
+        <a href="{% url 'nosotros' %}">Nosotros</a>
+        <a href="{% url 'contacto' %}">Contacto</a>
+        <a href="{% url 'nueva_reserva' %}" class="mobile-cta">Reservar</a>
     </div>
 
     <!-- ── Contenido ── -->
     <main id="main-content">
+        {% include 'public/_guirnalda.html' %}
         {% if messages %}
             <div class="messages" role="alert">
                 {% for message in messages %}
@@ -87,10 +88,10 @@
                 </div>
                 <div class="footer__col">
                     <h4>Contacto</h4>
-                    <p> +57 305 325 4576</p>
-                    <p> Barbosa Antioquia</p>
-                    <p> Todos los días</p>
-                    <p> WhatsApp disponible</p>
+                    <p>+57 305 325 4576</p>
+                    <p>Barbosa, Antioquia</p>
+                    <p>Atención todos los días</p>
+                    <p>Reservas por WhatsApp</p>
                 </div>
             </div>
         </div>
