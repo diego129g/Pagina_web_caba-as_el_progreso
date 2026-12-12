@@ -13,8 +13,8 @@
 <div class="detalle-grid">
 
     <!-- Info principal -->
-    <div>
-        <div class="detalle-card" style="margin-bottom:24px;">
+    <div class="detalle-col">
+        <div class="detalle-card">
             <h2>Información de la reserva</h2>
             <div class="detalle-row">
                 <span>Estado</span>
@@ -66,8 +66,8 @@
     </div>
 
     <!-- Panel lateral -->
-    <div>
-        <div class="detalle-card" style="margin-bottom:24px;">
+    <div class="detalle-col">
+        <div class="detalle-card">
             <h2>Resumen de pago</h2>
             <div class="detalle-row">
                 <span>{% if reserva.nombre_plan %}Plan personalizado{% else %}Plan base{% endif %}</span>
@@ -102,7 +102,7 @@
             </div>
             {% endif %}
             {% if reserva.nombre_plan %}
-            <div style="margin-top:8px; font-size:0.75rem; color:var(--azul-principal);">
+            <div class="nota-plan">
                 * Plan personalizado: {{ reserva.nombre_plan }}
             </div>
             {% endif %}
@@ -110,28 +110,28 @@
 
         <div class="detalle-card">
             <h2>Acciones</h2>
-            <div style="display:flex; flex-direction:column; gap:12px;">
+            <div class="acciones-lista">
                 {% if reserva.estado == 'pendiente' %}
                 <form method="POST" action="{% url 'confirmar_reserva' reserva.pk %}">
                     {% csrf_token %}
-                    <button type="submit" class="btn-primary" style="width:100%; justify-content:center;">
-                        ✅ Confirmar reserva
+                    <button type="submit" class="btn-primary btn-bloque">
+                        Confirmar reserva
                     </button>
                 </form>
                 {% endif %}
                 {% if reserva.estado != 'cancelada' %}
                 <form method="POST" action="{% url 'cancelar_reserva' reserva.pk %}">
                     {% csrf_token %}
-                    <button type="submit" class="btn-sm btn-sm--rojo" style="width:100%; justify-content:center; padding:10px;">
-                        ❌ Cancelar reserva
+                    <button type="submit" class="btn-sm btn-sm--rojo btn-bloque">
+                        Cancelar reserva
                     </button>
                 </form>
                 {% endif %}
-                <a href="{% url 'reserva_editar' reserva.pk %}" class="btn-sm btn-sm--gris" style="width:100%; justify-content:center; padding:10px; text-align:center;">
-                    ✏️ Editar reserva
+                <a href="{% url 'reserva_editar' reserva.pk %}" class="btn-sm btn-sm--gris btn-bloque">
+                    Editar reserva
                 </a>
-                <a href="{% url 'reservas_list' %}" class="btn-sm btn-sm--gris" style="width:100%; justify-content:center; padding:10px; text-align:center;">
-                    ← Volver a reservas
+                <a href="{% url 'reservas_list' %}" class="btn-sm btn-sm--gris btn-bloque">
+                    Volver a reservas
                 </a>
             </div>
         </div>

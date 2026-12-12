@@ -23,7 +23,7 @@ document.addEventListener('DOMContentLoaded', function () {
             telefonoInput.value = c.telefono;
             [nombreInput, telefonoInput].forEach(function(el) {
               el.setAttribute('readonly', 'readonly');
-              el.style.backgroundColor = '#E6F1FB';
+              el.style.backgroundColor = '';
             });
           } else {
             [nombreInput, telefonoInput].forEach(function(el) {
@@ -62,7 +62,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
   if (planCheckbox && planFields) {
     planCheckbox.addEventListener('change', function() {
-      planFields.style.display = this.checked ? 'flex' : 'none';
+      planFields.style.display = this.checked ? '' : 'none';
       // Al quitar el plan personalizado, el precio vuelve al de la tarifa
       if (!this.checked) autoFillPrecioPlan();
     });
