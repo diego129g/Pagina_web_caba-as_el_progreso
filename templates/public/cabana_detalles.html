@@ -1,14 +1,11 @@
 {% extends 'base.html' %}
 {% load static %}
 {% block title %}{{ cabana.nombre }} — Cabañas El Progreso{% endblock %}
-{% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/public.css' %}">
-{% endblock %}
 
 {% block content %}
 
 <section class="page-hero">
-  <h1><strong>{{ cabana.nombre }}</strong></h1>
+  <h1>{{ cabana.nombre }}</h1>
   <p>Conoce todos los planes y precios disponibles para esta cabaña</p>
 </section>
 
@@ -21,8 +18,8 @@
       {% endcomment %}
       <aside class="detalle-sidebar" role="navigation" aria-label="Navegación entre cabañas">
         <div class="detalle-sidebar__header" id="sidebar-header">
-          <h3>🏡 Navegar cabañas</h3>
-          <button class="detalle-sidebar__toggle" id="sidebar-toggle" aria-expanded="false" aria-label="Mostrar lista de cabañas">▾</button>
+          <h3>Otras cabañas</h3>
+          <button class="detalle-sidebar__toggle" id="sidebar-toggle" aria-expanded="false" aria-label="Mostrar lista de cabañas"><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button>
         </div>
         <div class="detalle-sidebar__list" id="sidebar-list">
           {% for c in cabanas %}
@@ -79,19 +76,18 @@
               </div>
           </div>
           {% else %}
-          <div class="detalle-info-card__img">🏡</div>
+          <div class="detalle-info-card__img">Foto próximamente</div>
           {% endif %}
           {% endwith %}
           <div class="detalle-info-card__body">
-            <span class="detalle-info-card__badge">✅ Disponible</span>
-            <h2><strong>{{ cabana.nombre }}</strong></h2>
+            <h2>{{ cabana.nombre }}</h2>
             {% if cabana.descripcion %}
             <div class="detalle-info-card__desc">{{ cabana.descripcion|linebreaks }}</div>
             {% else %}
             <p>Una experiencia única rodeada de naturaleza, diseñada especialmente para parejas que buscan descanso y romance.</p>
             {% endif %}
             <a href="{% url 'nueva_reserva' %}" class="btn btn--primary btn--full">
-              📅 Reservar ahora
+              Reservar
             </a>
           </div>
         </div>
@@ -102,7 +98,6 @@
         {% for grupo in tarifas_por_temporada %}
         <div class="detalle-temporada" id="temporada-{{ grupo.grouper.id }}" data-observe>
           <h3 class="detalle-temporada__title">
-            <span class="icon">🌿</span>
             {{ grupo.grouper.nombre }}
           </h3>
           {% for tarifa in grupo.list %}
@@ -112,7 +107,7 @@
               <p>{{ tarifa.plan.descripcion }}</p>
             </div>
             <div class="tarifa-card__precio">
-              <span class="monto">{{ tarifa.precio|floatformat:0 }}</span>
+              <span class="monto">${{ tarifa.precio|floatformat:"0g" }}</span>
             </div>
           </div>
           {% endfor %}
@@ -124,7 +119,6 @@
         {% if extras %}
         <div class="detalle-extras" data-observe>
           <h3 class="detalle-extras__title">
-            <span class="icon">🎁</span>
             Extras disponibles
           </h3>
           <div class="detalle-extras__grid">
@@ -132,7 +126,7 @@
             <div class="extra-card">
               <span class="extra-card__nombre">{{ extra.nombre }}</span>
               <p class="extra-card__desc">{{ extra.descripcion }}</p>
-              <span class="extra-card__precio">{{ extra.precio|floatformat:0 }}</span>
+              <span class="extra-card__precio">${{ extra.precio|floatformat:"0g" }}</span>
             </div>
             {% endfor %}
           </div>
@@ -143,7 +137,6 @@
         {% endcomment %}
         <div class="calendario-seccion" data-observe>
           <h3 class="calendario-seccion__title">
-            <span class="icon">📅</span>
             Disponibilidad
           </h3>
           <div id="calendario-container"
@@ -159,7 +152,7 @@
             ← Volver a cabañas
           </a>
           <a href="{% url 'nueva_reserva' %}" class="btn btn--primary">
-            📅 Reservar esta cabaña
+            Reservar esta cabaña
           </a>
         </div>
 
