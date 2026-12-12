@@ -29,7 +29,9 @@ document.addEventListener('DOMContentLoaded', function () {
 
   /* ── Resaltar link activo al hacer scroll ── */
   (function () {
-    var sidebarLinks = document.querySelectorAll('.detalle-sidebar__link');
+    // Solo aplica a enlaces internos (#seccion). Los enlaces a otras cabañas
+    // conservan la clase .active que pone el servidor.
+    var sidebarLinks = document.querySelectorAll('.detalle-sidebar__link[href^="#"]');
     if (sidebarLinks.length > 1 && 'IntersectionObserver' in window) {
       var observer = new IntersectionObserver(function (entries) {
         entries.forEach(function (entry) {
@@ -43,29 +45,6 @@ document.addEventListener('DOMContentLoaded', function () {
       }, { rootMargin: '-40% 0px -55% 0px' });
       document.querySelectorAll('[data-observe]').forEach(function (el) {
         observer.observe(el);
-      });
-    }
-  })();
-
-  /* ── Animación escalonada al hacer scroll ── */
-  (function () {
-    var animItems = document.querySelectorAll('.tarifa-card, .extra-card');
-    if (animItems.length && 'IntersectionObserver' in window) {
-      var animObserver = new IntersectionObserver(function (entries) {
-        entries.forEach(function (entry) {
-          if (entry.isIntersecting) {
-            entry.target.style.opacity = '1';
-            entry.target.style.transform = 'translateY(0)';
-            animObserver.unobserve(entry.target);
-          }
-        });
-      }, { threshold: 0.15 });
-      animItems.forEach(function (el, i) {
-        el.style.opacity = '0';
-        el.style.transform = 'translateY(20px)';
-        el.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
-        el.style.transitionDelay = i * 0.06 + 's';
-        animObserver.observe(el);
       });
     }
   })();
@@ -116,7 +95,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     function mostrarError(msg) {
       container.innerHTML =
-        '<div class="calendario-error">❌ ' + (msg || 'No se pudo cargar.') + '</div>';
+        '<div class="calendario-error">' + (msg || 'No se pudo cargar.') + '</div>';
     }
 
     function fetchDisponibilidad(mes, anio, cb) {

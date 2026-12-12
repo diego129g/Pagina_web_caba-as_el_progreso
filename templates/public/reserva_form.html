@@ -1,38 +1,45 @@
 {% extends 'base.html' %}
+{% load static %}
 {% block title %}Reservar — Cabañas El Progreso{% endblock %}
 
 {% block content %}
 
 <section class="reserva-section">
-    <div class="container">
-        <div class="reserva-header">
-            <h1><strong>Haz</strong> tu reserva</h1>
-            <p>Completa el formulario y te contactaremos por WhatsApp para confirmar.</p>
-        </div>
+    <div class="container reserva-layout">
+
+        <header class="reserva-header">
+            <h1>Reserva tu cabaña</h1>
+            <p>Elige cabaña, plan y fechas. Te confirmamos la disponibilidad por WhatsApp</p>
+        </header>
 
         {% if error %}
-            <div class="error-msg">⚠️ {{ error }}</div>
+            <div class="error-msg" role="alert">
+                <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                {{ error }}
+            </div>
         {% endif %}
 
-        <div class="form-card">
-            <form method="POST" action="{% url 'nueva_reserva' %}" novalidate>
-                {% csrf_token %}
+        <form method="POST"
+              action="{% url 'nueva_reserva' %}"
+              id="reserva-form"
+              class="form-card"
+              novalidate>
+            {% csrf_token %}
 
-                <!-- Datos personales -->
-                <p class="form-section-title">👤 Tus datos</p>
+            <fieldset class="form-seccion">
+                <legend class="form-section-title">Tus datos</legend>
 
                 <div class="form-row">
                     <div class="form-group">
-                        <label for="nombre">Nombre completo *</label>
+                        <label for="nombre">Nombre completo</label>
                         <input type="text"
                                id="nombre"
                                name="nombre"
                                required
-                               placeholder="Tu nombre completo"
                                autocomplete="name">
                     </div>
                     <div class="form-group">
-                        <label for="documento">Documento *</label>
+                        <label for="documento">Documento</label>
                         <input type="text"
                                id="documento"
                                name="documento"
@@ -44,7 +51,7 @@
 
                 <div class="form-row">
                     <div class="form-group">
-                        <label for="telefono">Teléfono / WhatsApp *</label>
+                        <label for="telefono">Teléfono con WhatsApp</label>
                         <input type="tel"
                                id="telefono"
                                name="telefono"
@@ -54,28 +61,32 @@
                                inputmode="tel">
                     </div>
                 </div>
+            </fieldset>
 
-                <!-- Detalles de la reserva -->
-                <p class="form-section-title" style="margin-top:32px;">🏡 Tu estadía</p>
+            <fieldset class="form-seccion">
+                <legend class="form-section-title">Tu estadía</legend>
 
                 <div class="form-group">
-                    <label for="cabana_id">Cabaña *</label>
+                    <label for="cabana_id">Cabaña</label>
                     <select id="cabana_id" name="cabana_id" required>
                         <option value="">Selecciona una cabaña</option>
                         {% for cabana in cabanas %}
-                            <option value="{{ cabana.id }}">{{ cabana.nombre }}</option>
+                            <option value="{{ cabana.id }}"
+                                    data-imagen="{{ cabana.imagen_url|default:'' }}">{{ cabana.nombre }}</option>
                         {% endfor %}
                     </select>
                 </div>
 
                 <div class="form-group">
-                    <label for="tarifa_id">Plan *</label>
+                    <label for="tarifa_id">Plan</label>
                     <select id="tarifa_id" name="tarifa_id" required>
                         <option value="">Selecciona un plan</option>
                         {% for tarifa in tarifas %}
-                            <option value="{{ tarifa.id }}">
-                                {{ tarifa.plan.nombre }} — {{ tarifa.temporada.nombre }}
-                                (${{ tarifa.precio|floatformat:0 }})
+                            <option value="{{ tarifa.id }}"
+                                    data-plan="{{ tarifa.plan.nombre }}"
+                                    data-temporada="{{ tarifa.temporada.nombre }}"
+                                    data-precio="{{ tarifa.precio|floatformat:0 }}">
+                                {{ tarifa.plan.nombre }} · {{ tarifa.temporada.nombre }} · ${{ tarifa.precio|floatformat:"0g" }}
                             </option>
                         {% endfor %}
                     </select>
@@ -83,58 +94,99 @@
 
                 <div class="form-row">
                     <div class="form-group">
-                        <label for="fecha_inicio">Fecha de entrada *</label>
+                        <label for="fecha_inicio">Entrada</label>
                         <input type="date"
                                id="fecha_inicio"
                                name="fecha_inicio"
                                required>
                     </div>
                     <div class="form-group">
-                        <label for="fecha_fin">Fecha de salida *</label>
+                        <label for="fecha_fin">Salida</label>
                         <input type="date"
                                id="fecha_fin"
                                name="fecha_fin"
                                required>
                     </div>
                 </div>
+            </fieldset>
 
-                <!-- Extras -->
-                {% if extras %}
-                <p class="form-section-title" style="margin-top:32px;">🎁 Extras opcionales</p>
+            {% if extras %}
+            <fieldset class="form-seccion">
+                <legend class="form-section-title">Extras <span class="opcional">opcional</span></legend>
                 <div class="extras-grid">
                     {% for extra in extras %}
                     <label class="extra-option">
-                        <input type="checkbox" name="extras" value="{{ extra.id }}">
-                        <div>
-                            <strong>{{ extra.nombre }}</strong>
-                            <span>${{ extra.precio|floatformat:0 }}</span>
-                        </div>
+                        <input type="checkbox"
+                               name="extras"
+                               value="{{ extra.id }}"
+                               data-nombre="{{ extra.nombre }}"
+                               data-precio="{{ extra.precio|floatformat:0 }}">
+                        <span class="extra-option__nombre">{{ extra.nombre }}</span>
+                        <span class="extra-option__precio">${{ extra.precio|floatformat:"0g" }}</span>
                     </label>
                     {% endfor %}
                 </div>
-                {% endif %}
+            </fieldset>
+            {% endif %}
 
-                <!-- Notas -->
-                <div class="form-group" style="margin-top:24px;">
-                    <label for="notas">Notas adicionales <span style="font-weight:400;opacity:.6">(opcional)</span></label>
-                    <textarea id="notas"
-                              name="notas"
-                              rows="3"
-                              placeholder="¿Algo especial que debamos saber? ¿Es un aniversario, cumpleaños?"></textarea>
+            <div class="form-group form-group--notas">
+                <label for="notas">Notas <span class="opcional">opcional</span></label>
+                <textarea id="notas"
+                          name="notas"
+                          rows="3"
+                          placeholder="Aniversario, cumpleaños u otra ocasión especial"></textarea>
+            </div>
+        </form>
+
+        <aside class="resumen" aria-labelledby="resumen-titulo">
+            <div class="resumen__foto" id="resumen-foto">
+                <img src="" alt="" id="resumen-foto-img" hidden>
+                <span class="resumen__foto-vacia" id="resumen-foto-vacia">Elige una cabaña para verla aquí</span>
+            </div>
+
+            <div class="resumen__cuerpo">
+                <h2 class="resumen__cabana" id="resumen-titulo">
+                    <span id="resumen-cabana">Tu estadía</span>
+                </h2>
+
+                <div class="resumen__fechas" id="resumen-fechas">
+                    <div class="resumen__fecha">
+                        <span class="resumen__fecha-label">Entrada</span>
+                        <span class="resumen__fecha-valor" id="resumen-entrada">—</span>
+                    </div>
+                    <span class="resumen__trayecto" aria-hidden="true">
+                        <span class="resumen__noches" id="resumen-noches"></span>
+                    </span>
+                    <div class="resumen__fecha resumen__fecha--fin">
+                        <span class="resumen__fecha-label">Salida</span>
+                        <span class="resumen__fecha-valor" id="resumen-salida">—</span>
+                    </div>
                 </div>
 
-                <div class="form-submit">
-                    <button type="submit" class="btn btn--primary btn--full" style="font-size:1rem; padding:16px;">
-                        💬 Continuar por WhatsApp
-                    </button>
-                    <p style="text-align:center; margin-top:14px; font-size:0.8rem; color:var(--gris-texto);">
-                        Al continuar serás redirigido a WhatsApp para confirmar tu reserva.
-                    </p>
+                <dl class="resumen__lineas" id="resumen-lineas">
+                    <div class="resumen__linea" id="resumen-linea-plan" hidden>
+                        <dt id="resumen-plan"></dt>
+                        <dd id="resumen-plan-precio"></dd>
+                    </div>
+                </dl>
+
+                <div class="resumen__total">
+                    <span>Total estimado</span>
+                    <strong id="resumen-total">—</strong>
                 </div>
 
-            </form>
-        </div>
+                <button type="submit" form="reserva-form" class="btn btn--primary btn--full">
+                    Continuar por WhatsApp
+                </button>
+                <p class="resumen__nota">Te llevamos a WhatsApp con tu solicitud lista. Allí confirmamos disponibilidad y precio final</p>
+            </div>
+        </aside>
+
     </div>
 </section>
 
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/reserva_resumen.js' %}"></script>
 {% endblock %}

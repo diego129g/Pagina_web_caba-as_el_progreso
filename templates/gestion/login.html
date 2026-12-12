@@ -1,38 +1,62 @@
-<!DOCTYPE html>
+{% load static %}<!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#F1F1EA">
+    <meta name="robots" content="noindex">
     <title>Acceso — Cabañas El Progreso</title>
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
-    {% load static %}
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,300..600,100&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{% static 'css/gestion.css' %}">
 </head>
 <body>
-<div class="login-page">
-    <div class="login-card">
-        <div class="login-card__brand">
-            <h1>Cabañas El Progreso</h1>
-            <p>Panel de administración</p>
-        </div>
+<main class="acceso">
+
+    <div class="acceso__foto">
+        <img src="https://puajtqqoskkmqiyzlrvm.supabase.co/storage/v1/object/public/Cabanas-el-progreso/Cabanas/Mirador/20260213_175646.webp"
+             alt="" width="960" height="720" fetchpriority="high" decoding="async">
+        <p class="acceso__lugar">Cabaña el Mirador, Barbosa</p>
+    </div>
+
+    <section class="acceso__panel" aria-labelledby="acceso-titulo">
+        <p class="acceso__marca">Cabañas El Progreso</p>
+
+        <h1 id="acceso-titulo">Panel de gestión</h1>
+        <p class="acceso__intro">Ingresa para ver y administrar las reservas.</p>
 
         {% if form.errors %}
-            <div class="error-msg">Usuario o contraseña incorrectos.</div>
+            <div class="error-msg" role="alert">
+                <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>
+                <span>
+                {% for error in form.non_field_errors %}{% if 'intentos' in error %}{{ error }}{% else %}Usuario o contraseña incorrectos{% endif %}{% empty %}Usuario o contraseña incorrectos{% endfor %}
+                </span>
+            </div>
         {% endif %}
 
         <form method="POST">
             {% csrf_token %}
             <div class="form-group">
                 <label for="id_username">Usuario</label>
-                <input type="text" id="id_username" name="username" autofocus placeholder="Tu usuario">
+                <input type="text" id="id_username" name="username" autofocus
+                       autocomplete="username" autocapitalize="none" spellcheck="false"
+                       value="{{ form.username.value|default:'' }}">
             </div>
             <div class="form-group">
                 <label for="id_password">Contraseña</label>
-                <input type="password" id="id_password" name="password" placeholder="Tu contraseña">
+                <input type="password" id="id_password" name="password"
+                       autocomplete="current-password">
             </div>
-            <button type="submit" class="btn-primary">🔐 Ingresar</button>
+            <button type="submit" class="btn-primary">Ingresar</button>
         </form>
-    </div>
-</div>
+
+        <a href="{% url 'home' %}" class="acceso__volver">
+            <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+            Volver al sitio
+        </a>
+    </section>
+
+</main>
 </body>
 </html>

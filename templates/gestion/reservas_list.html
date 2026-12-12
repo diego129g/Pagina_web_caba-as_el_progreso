@@ -5,9 +5,8 @@
 
 {% block content %}
 
-<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:24px;">
-    <div></div>
-    <a href="{% url 'reserva_nueva_admin' %}" class="btn-primary">➕ Nueva reserva</a>
+<div class="pagina-acciones">
+    <a href="{% url 'reserva_nueva_admin' %}" class="btn-primary"><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg> Nueva reserva</a>
 </div>
 
 <!-- Filtros -->
@@ -37,7 +36,7 @@
         <input type="date" name="fecha" value="{{ request.GET.fecha }}">
     </div>
     <button type="submit" class="btn-primary">Filtrar</button>
-    <a href="{% url 'reservas_list' %}" class="btn-sm btn-sm--gris" style="padding:10px 16px;">Limpiar</a>
+    <a href="{% url 'reservas_list' %}" class="btn-sm btn-sm--gris" style="min-height:40px;">Limpiar</a>
 </form>
 
 <div class="table-card">
@@ -61,10 +60,10 @@
             <tbody>
                 {% for reserva in reservas %}
                 <tr>
-                    <td>#{{ reserva.id }}</td>
+                    <td class="celda-id">#{{ reserva.id }}</td>
                     <td>
-                        <strong>{{ reserva.cliente.nombre }}</strong><br>
-                        <small style="color:#6b6b6b;">{{ reserva.cliente.telefono }}</small>
+                        {{ reserva.cliente.nombre }}
+                        <span class="celda-sub">{{ reserva.cliente.telefono }}</span>
                     </td>
                     <td>{{ reserva.cabana.nombre }}</td>
                     <td>{{ reserva.tarifa.plan.nombre }}</td>
@@ -92,7 +91,7 @@
                 </tr>
                 {% empty %}
                 <tr>
-                    <td colspan="8" style="text-align:center; padding:32px; color:#6b6b6b;">
+                    <td colspan="8" class="tabla-vacia">
                         No hay reservas con estos filtros.
                     </td>
                 </tr>
@@ -101,11 +100,11 @@
         </table>
     </div>
     {% if is_paginated %}
-    <div style="display:flex; justify-content:center; align-items:center; gap:12px; padding:20px;">
+    <div class="paginacion">
         {% if page_obj.has_previous %}
             <a href="?{% if request.GET.estado %}estado={{ request.GET.estado }}&amp;{% endif %}{% if request.GET.cabana %}cabana={{ request.GET.cabana }}&amp;{% endif %}{% if request.GET.fecha %}fecha={{ request.GET.fecha }}&amp;{% endif %}page={{ page_obj.previous_page_number }}" class="btn-sm btn-sm--gris">‹ Anterior</a>
         {% endif %}
-        <span style="font-size:0.85rem; color:var(--gris-texto);">Página {{ page_obj.number }} de {{ paginator.num_pages }}</span>
+        <span>Página {{ page_obj.number }} de {{ paginator.num_pages }}</span>
         {% if page_obj.has_next %}
             <a href="?{% if request.GET.estado %}estado={{ request.GET.estado }}&amp;{% endif %}{% if request.GET.cabana %}cabana={{ request.GET.cabana }}&amp;{% endif %}{% if request.GET.fecha %}fecha={{ request.GET.fecha }}&amp;{% endif %}page={{ page_obj.next_page_number }}" class="btn-sm btn-sm--gris">Siguiente ›</a>
         {% endif %}

@@ -30,7 +30,7 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   function mostrarError(msg) {
-    container.innerHTML = '<div class="calendario-error" style="text-align:center;padding:20px;color:#c0392b;background:#fde8e8;border-radius:10px;font-size:0.85rem;">❌ ' + (msg || 'No se pudo cargar.') + '</div>';
+    container.innerHTML = '<div class="calendario-error">' + (msg || 'No se pudo cargar.') + '</div>';
   }
 
   function fetchDisponibilidad(cabanaId, mes, anio, cb) {
