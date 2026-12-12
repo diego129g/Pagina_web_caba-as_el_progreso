@@ -1,9 +1,16 @@
+import logging
+
+from django.db import transaction
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework import filters, generics
 from apps.reservas.models import Reserva,Plan,Cabana,Extra,Temporada,Tarifa,Cliente
 from apps.reservas.serializers import ReservaSerializer,PlanSerializer,CabanaSerializer,ExtraSerializer,TemporadaSerializer,TarifaSerializer,ClienteSerializer
 from rest_framework.exceptions import ValidationError
 from django.db.models import ProtectedError
+from apps.notificaciones.whatsapp import enviar_whatsapp, generar_mensaje_reserva
+
+logger = logging.getLogger(__name__)
+
 
 class PlanDetailView(generics.RetrieveUpdateDestroyAPIView):
     queryset = Plan.objects.all()
@@ -20,6 +27,21 @@ class ReservaListCreateAPIView(generics.ListCreateAPIView):
     queryset = Reserva.objects.select_related('cliente', 'cabana', 'tarifa').all()
     serializer_class = ReservaSerializer
     filterset_fields = ['estado', 'cabana', 'cliente', 'fecha_inicio']
+
+    def perform_create(self, serializer):
+        # Reserva y extras en una sola transacción: si falla un extra no
+        # queda una reserva a medias ni se avisa al cliente.
+        with transaction.atomic():
+            reserva = serializer.save()
+
+        # Igual que el panel web (ReservaService.crear_reserva): avisar al
+        # cliente por WhatsApp cuando ya están guardados los extras. Fuera de
+        # la transacción porque es I/O externo, y un fallo del envío no
+        # debe impedir crear la reserva.
+        try:
+            enviar_whatsapp(reserva.cliente.telefono, generar_mensaje_reserva(reserva))
+        except Exception:
+            logger.exception("Error notificando por WhatsApp la reserva #%s", reserva.id)
 
 class ReservaDetailView(generics.RetrieveUpdateDestroyAPIView):
     queryset = Reserva.objects.select_related('cliente', 'cabana', 'tarifa').all()
