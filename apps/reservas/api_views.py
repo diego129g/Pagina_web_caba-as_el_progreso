@@ -1,6 +1,7 @@
-from rest_framework import generics
-from apps.reservas.models import Reserva,Plan,Cabana,Extra,Temporada,Tarifa
-from apps.reservas.serializers import ReservaSerializer,PlanSerializer,CabanaSerializer,ExtraSerializer,TemporadaSerializer,TarifaSerializer
+from django_filters.rest_framework import DjangoFilterBackend
+from rest_framework import filters, generics
+from apps.reservas.models import Reserva,Plan,Cabana,Extra,Temporada,Tarifa,Cliente
+from apps.reservas.serializers import ReservaSerializer,PlanSerializer,CabanaSerializer,ExtraSerializer,TemporadaSerializer,TarifaSerializer,ClienteSerializer
 from rest_framework.exceptions import ValidationError
 from django.db.models import ProtectedError
 
@@ -77,3 +78,22 @@ class TarifaListCreateView(generics.ListCreateAPIView):
 class TarifaDetailView(generics.RetrieveUpdateDestroyAPIView):
     queryset = Tarifa.objects.select_related('plan', 'temporada').all()
     serializer_class = TarifaSerializer
+
+
+class ClienteListCreateView(generics.ListCreateAPIView):
+    """Lista y crea clientes.
+
+    - ?documento=123 busca por documento exacto (para autocompletar).
+    - ?search=texto busca por nombre o documento.
+    """
+    queryset = Cliente.objects.all()
+    serializer_class = ClienteSerializer
+    filter_backends = [DjangoFilterBackend, filters.SearchFilter]
+    filterset_fields = ['documento']
+    search_fields = ['nombre', 'documento']
+
+
+class ClienteDetailView(generics.RetrieveUpdateAPIView):
+    """Consulta y edita un cliente. No se elimina desde la API: tiene reservas asociadas."""
+    queryset = Cliente.objects.all()
+    serializer_class = ClienteSerializer
