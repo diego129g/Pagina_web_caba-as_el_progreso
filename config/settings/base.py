@@ -55,6 +55,7 @@ MIDDLEWARE = [
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
+    'apps.notificaciones.middleware.DispositivoActualMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
@@ -107,6 +108,10 @@ DATETIME_INPUT_FORMATS = [
 
 WASENDERAPPI_API_KEY = env('WASENDERAPPI_API_KEY', default='')
 WASENDERAPPI_PHONE   = env('WASENDERAPPI_PHONE', default='')
+
+# Notificaciones push a la app de gestión: ruta al JSON de la cuenta de
+# servicio de Firebase (fuera del repositorio). Vacío = push desactivado.
+FIREBASE_CREDENCIALES = env('FIREBASE_CREDENCIALES', default='')
 
 # Modo mantenimiento: activar/desactivar solo cambiando MAINTENANCE_MODE en
 # el .env y reiniciando gunicorn, sin tocar código.
