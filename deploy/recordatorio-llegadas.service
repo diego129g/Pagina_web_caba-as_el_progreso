@@ -1,0 +1,11 @@
+[Unit]
+Description=Recordatorio de llegadas del día — Cabañas El Progreso
+After=network-online.target
+
+[Service]
+Type=oneshot
+# --- AJUSTAR ANTES DE INSTALAR (igual que gunicorn.service) ---
+User=ubuntu
+WorkingDirectory=/home/ubuntu/Pagina_web_caba-as_el_progreso
+# ---------------------------------------------------------------
+ExecStart=/home/ubuntu/Pagina_web_caba-as_el_progreso/deploy/manage_prod.sh recordatorio_llegadas
