@@ -171,3 +171,66 @@ class TextoPushTests(TestCase):
         self.assertEqual(push.formato_rango(d(2026, 12, 23), d(2026, 12, 24)), '23 – 24 dic')
         self.assertEqual(push.formato_rango(d(2026, 12, 30), d(2027, 1, 2)), '30 dic – 2 ene')
         self.assertEqual(push.formato_rango(d(2026, 12, 15), d(2026, 12, 15)), '15 dic')
+
+
+@mock.patch.object(push, 'enviar_a_todos', return_value=2)
+class RecordatorioLlegadasTests(_Base):
+    """Comando recordatorio_llegadas: solo avisa si alguien llega ese día."""
+
+    def _llamar(self, *args):
+        from io import StringIO
+
+        from django.core.management import call_command
+
+        salida = StringIO()
+        call_command('recordatorio_llegadas', *args, stdout=salida)
+        return salida.getvalue()
+
+    def _reserva(self, nombre_cabana, inicio, dias=1, estado='confirmada', cliente=None):
+        cabana = Cabana.objects.create(nombre=nombre_cabana)
+        with mock.patch('apps.notificaciones.signals.notificar_reserva_push'):
+            return Reserva.objects.create(
+                cliente=cliente or self.cliente, cabana=cabana, tarifa=self.tarifa, estado=estado,
+                fecha_inicio=inicio, fecha_fin=inicio + datetime.timedelta(days=dias))
+
+    def test_sin_llegadas_no_envia_nada(self, enviar):
+        hoy = datetime.date(2026, 12, 22)
+        # Una estadía en curso y una que sale hoy: no son llegadas.
+        self._reserva('Bambú', hoy - datetime.timedelta(days=1), dias=3)
+        self._reserva('Roble', hoy - datetime.timedelta(days=2), dias=2)
+        salida = self._llamar('--fecha', '2026-12-22')
+        enviar.assert_not_called()
+        self.assertIn('no llega ninguna reserva', salida)
+
+    def test_avisa_las_llegadas_del_dia_sin_las_canceladas(self, enviar):
+        hoy = datetime.date(2026, 12, 22)
+        luis = Cliente.objects.create(nombre='Luis Díaz', documento='3030', telefono='573004445566')
+        self._reserva('Mirador', hoy)
+        self._reserva('Premium 1', hoy, estado='pendiente', cliente=luis)
+        self._reserva('Roble', hoy, estado='cancelada')
+        self._reserva('Bambú', hoy + datetime.timedelta(days=1))  # llega mañana
+        self._llamar('--fecha', '2026-12-22')
+
+        titulo, texto, data = enviar.call_args.args
+        self.assertEqual(titulo, 'Hoy llegan 2 reservas')
+        self.assertEqual(texto, 'Mirador: Ana Pérez\nPremium 1: Luis Díaz · pendiente')
+        self.assertEqual(data, {'tipo': 'llegadas', 'fecha': '2026-12-22'})
+
+    def test_una_sola_llegada_y_dia_de_sol(self, enviar):
+        self._reserva('Mirador', datetime.date(2026, 12, 22), dias=0)
+        self._llamar('--fecha', '2026-12-22')
+        titulo, texto, _ = enviar.call_args.args
+        self.assertEqual(titulo, 'Hoy llega 1 reserva')
+        self.assertEqual(texto, 'Mirador: Ana Pérez (día de sol)')
+
+    def test_simular_no_envia(self, enviar):
+        self._reserva('Mirador', datetime.date(2026, 12, 22))
+        salida = self._llamar('--fecha', '2026-12-22', '--simular')
+        enviar.assert_not_called()
+        self.assertIn('Hoy llega 1 reserva', salida)
+
+    def test_sin_fecha_usa_el_dia_de_colombia(self, enviar):
+        with mock.patch('django.utils.timezone.localdate', return_value=datetime.date(2026, 12, 22)):
+            self._reserva('Mirador', datetime.date(2026, 12, 22))
+            self._llamar()
+        enviar.assert_called_once()

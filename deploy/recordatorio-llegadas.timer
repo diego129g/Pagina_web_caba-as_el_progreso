@@ -1,0 +1,22 @@
+# Corre recordatorio-llegadas.service todos los días a las 8:00 de Colombia,
+# sin importar la zona horaria del servidor.
+#
+# Instalar (una sola vez, en el servidor):
+#   sudo cp deploy/recordatorio-llegadas.service deploy/recordatorio-llegadas.timer /etc/systemd/system/
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now recordatorio-llegadas.timer
+#   systemctl list-timers recordatorio-llegadas.timer     # muestra la próxima ejecución
+#
+# Ver qué pasó en cada ejecución:
+#   journalctl -u recordatorio-llegadas.service
+
+[Unit]
+Description=Recordatorio de llegadas a las 8:00 (America/Bogota)
+
+[Timer]
+OnCalendar=*-*-* 08:00:00 America/Bogota
+# Si el servidor estaba apagado a las 8:00, corre al encender (mismo día).
+Persistent=true
+
+[Install]
+WantedBy=timers.target

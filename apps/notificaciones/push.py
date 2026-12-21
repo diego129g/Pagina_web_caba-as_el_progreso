@@ -55,51 +55,89 @@ def mensaje_reserva(reserva, evento):
     return titulo, texto
 
 
-def notificar_reserva(reserva, evento, excluir_token=None):
-    """Envía el aviso a todos los teléfonos registrados menos excluir_token.
+def enviar_a_todos(titulo, texto, data, excluir_token=None):
+    """Envía un aviso a todos los teléfonos registrados menos excluir_token.
 
-    Nunca lanza excepciones: un fallo del push no debe afectar la reserva.
-    Borra los tokens que Firebase reporta como inválidos.
+    Devuelve cuántos teléfonos lo recibieron. Borra los tokens que Firebase
+    reporta como inválidos. Lanza las excepciones de Firebase: quien llama
+    decide si las ignora.
     """
     from .models import Dispositivo
 
-    try:
-        tokens = list(
-            Dispositivo.objects.exclude(token=excluir_token or '').values_list('token', flat=True)
-        )
-        if not tokens:
-            return
-        app = _firebase()
-        if app is None:
-            logger.info('Push desactivado: falta FIREBASE_CREDENCIALES.')
-            return
+    tokens = list(Dispositivo.objects.exclude(token=excluir_token or '').values_list('token', flat=True))
+    if not tokens:
+        return 0
+    app = _firebase()
+    if app is None:
+        logger.info('Push desactivado: falta FIREBASE_CREDENCIALES.')
+        return 0
 
-        from firebase_admin import messaging
+    from firebase_admin import messaging
 
-        titulo, texto = mensaje_reserva(reserva, evento)
-        invalidos = []
-        for i in range(0, len(tokens), 500):  # límite de FCM por envío
-            lote = tokens[i:i + 500]
-            respuesta = messaging.send_each_for_multicast(
-                messaging.MulticastMessage(
-                    tokens=lote,
-                    notification=messaging.Notification(title=titulo, body=texto),
-                    data={'reserva_id': str(reserva.pk), 'evento': evento},
-                    android=messaging.AndroidConfig(
-                        priority='high',
-                        notification=messaging.AndroidNotification(channel_id='reservas'),
-                    ),
+    enviados = 0
+    invalidos = []
+    for i in range(0, len(tokens), 500):  # límite de FCM por envío
+        lote = tokens[i:i + 500]
+        respuesta = messaging.send_each_for_multicast(
+            messaging.MulticastMessage(
+                tokens=lote,
+                notification=messaging.Notification(title=titulo, body=texto),
+                data=data,
+                android=messaging.AndroidConfig(
+                    priority='high',
+                    notification=messaging.AndroidNotification(channel_id='reservas'),
                 ),
-                app=app,
-            )
-            for token, r in zip(lote, respuesta.responses):
-                if r.success:
-                    continue
-                if isinstance(r.exception, (messaging.UnregisteredError, messaging.SenderIdMismatchError)):
-                    invalidos.append(token)
-                else:
-                    logger.warning('Push a …%s falló: %s', token[-8:], r.exception)
-        if invalidos:
-            Dispositivo.objects.filter(token__in=invalidos).delete()
+            ),
+            app=app,
+        )
+        for token, r in zip(lote, respuesta.responses):
+            if r.success:
+                enviados += 1
+            elif isinstance(r.exception, (messaging.UnregisteredError, messaging.SenderIdMismatchError)):
+                invalidos.append(token)
+            else:
+                logger.warning('Push a …%s falló: %s', token[-8:], r.exception)
+    if invalidos:
+        Dispositivo.objects.filter(token__in=invalidos).delete()
+    return enviados
+
+
+def notificar_reserva(reserva, evento, excluir_token=None):
+    """Aviso de reserva nueva o cambio de estado.
+
+    Nunca lanza excepciones: un fallo del push no debe afectar la reserva.
+    """
+    try:
+        titulo, texto = mensaje_reserva(reserva, evento)
+        enviar_a_todos(
+            titulo, texto, {'reserva_id': str(reserva.pk), 'evento': evento}, excluir_token=excluir_token
+        )
     except Exception:
         logger.exception('Error enviando el push de la reserva #%s', reserva.pk)
+
+
+def llegadas_del_dia(fecha):
+    """Reservas no canceladas cuya entrada es ese día, por cabaña."""
+    from apps.reservas.models import Reserva
+
+    return list(
+        Reserva.objects.filter(fecha_inicio=fecha)
+        .exclude(estado='cancelada')
+        .select_related('cliente', 'cabana')
+        .order_by('cabana__nombre', 'id')
+    )
+
+
+def mensaje_llegadas(reservas):
+    """Título y texto del recordatorio: una línea por reserva."""
+    n = len(reservas)
+    titulo = 'Hoy llega 1 reserva' if n == 1 else f'Hoy llegan {n} reservas'
+    lineas = []
+    for r in reservas:
+        linea = f'{r.cabana.nombre}: {_nombre_cliente(r)}'
+        if r.fecha_fin == r.fecha_inicio:
+            linea += ' (día de sol)'
+        if r.estado == 'pendiente':
+            linea += ' · pendiente'
+        lineas.append(linea)
+    return titulo, '\n'.join(lineas)
