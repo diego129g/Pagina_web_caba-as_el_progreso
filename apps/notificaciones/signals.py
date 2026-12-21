@@ -1,6 +1,9 @@
+from django.db import transaction
 from django.db.models.signals import post_save, pre_save
 from django.dispatch import receiver
 from apps.reservas.models import Reserva
+from .middleware import dispositivo_actual
+from .push import notificar_reserva as notificar_reserva_push
 from .whatsapp import enviar_whatsapp, generar_mensaje_reserva, _mensaje_cancelada
 import logging
 
@@ -60,3 +63,22 @@ def notificar_reserva(sender, instance, created, **kwargs):
         logger.error(f"Error en signal notificar_reserva: {e}")
 
 
+
+
+@receiver(post_save, sender=Reserva)
+def notificar_push(sender, instance, created, **kwargs):
+    """
+    Aviso push a la app de gestión cuando se crea una reserva o cambia su
+    estado, venga de la API, del panel web o del admin. Se envía al
+    confirmar la transacción (con los extras ya guardados, y nunca si se
+    deshace) y no se le envía al teléfono que hizo el cambio.
+    """
+    if created:
+        evento = 'nueva'
+    elif getattr(instance, '_estado_anterior', None) not in (None, instance.estado):
+        evento = 'estado'
+    else:
+        return
+
+    excluir = dispositivo_actual.get()
+    transaction.on_commit(lambda: notificar_reserva_push(instance, evento, excluir_token=excluir))
