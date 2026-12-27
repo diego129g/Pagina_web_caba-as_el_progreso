@@ -32,7 +32,7 @@ class ClienteApiTests(TestCase):
         self.assertEqual([c['documento'] for c in r.data['results']], ['2030'])
 
     def test_crea_cliente_y_limpia_espacios(self):
-        r = self.api.post('/api/clientes/', {'nombre': ' Luis ', 'documento': ' 3040 ', 'telefono': '300'}, format='json')
+        r = self.api.post('/api/clientes/', {'nombre': ' Luis ', 'documento': ' 3040 ', 'telefono': '300 111 2233'}, format='json')
         self.assertEqual(r.status_code, 201)
         cliente = Cliente.objects.get(pk=r.data['id'])
         self.assertEqual((cliente.nombre, cliente.documento), ('Luis', '3040'))
@@ -46,7 +46,7 @@ class ClienteApiTests(TestCase):
         r = self.api.patch(f'/api/clientes/{self.ana.id}/', {'telefono': '3109998877'}, format='json')
         self.assertEqual(r.status_code, 200)
         self.ana.refresh_from_db()
-        self.assertEqual(self.ana.telefono, '3109998877')
+        self.assertEqual(self.ana.telefono, '+573109998877')
 
     def test_no_permite_eliminar(self):
         r = self.api.delete(f'/api/clientes/{self.ana.id}/')

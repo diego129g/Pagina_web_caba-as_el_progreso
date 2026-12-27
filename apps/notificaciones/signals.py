@@ -53,11 +53,11 @@ def notificar_reserva(sender, instance, created, **kwargs):
 
             if estado_actual == 'confirmada':
                 mensaje = generar_mensaje_reserva(instance)
-                enviar_whatsapp(telefono, mensaje)
+                enviar_whatsapp(telefono, mensaje, reserva=instance)
 
             elif estado_actual == 'cancelada':
                 mensaje = _mensaje_cancelada(instance)
-                enviar_whatsapp(telefono, mensaje)
+                enviar_whatsapp(telefono, mensaje, reserva=instance)
 
     except Exception as e:
         logger.error(f"Error en signal notificar_reserva: {e}")
