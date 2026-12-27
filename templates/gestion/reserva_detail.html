@@ -63,6 +63,22 @@
                 <span>{{ reserva.cliente.telefono }}</span>
             </div>
         </div>
+
+        {% with envios=reserva.envios_whatsapp.all|slice:":5" %}
+        {% if envios %}
+        <div class="detalle-card">
+            <h2>Mensajes de WhatsApp</h2>
+            {% for envio in envios %}
+            <div class="detalle-row">
+                <span>{{ envio.creado_at|date:"d/m/Y H:i" }}</span>
+                <span>
+                    {% if envio.interrumpido %}No enviado: el envío se interrumpió{% else %}{{ envio.get_estado_display }}{% endif %}{% if envio.error %}: {{ envio.error }}{% endif %}
+                </span>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% endwith %}
     </div>
 
     <!-- Panel lateral -->

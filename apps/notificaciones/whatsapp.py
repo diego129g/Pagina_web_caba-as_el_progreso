@@ -1,11 +1,27 @@
-import urllib.parse
-import requests
 import logging
+import time
+import urllib.parse
+from concurrent.futures import ThreadPoolExecutor
+
+import requests
 from django.conf import settings
+from django.core.exceptions import ValidationError
+from django.db import connection, transaction
 
 from apps.reservas.models import Cabana, Tarifa, Extra
+from apps.reservas.telefonos import normalizar_telefono
+
+from .models import EnvioWhatsapp
 
 logger = logging.getLogger(__name__)
+
+URL_ENVIO = 'https://www.wasenderapi.com/api/send-message'
+MAX_INTENTOS = 4
+ESPERA_POR_DEFECTO = 5   # segundos, si WaSender no dice cuánto esperar
+ESPERA_MAXIMA = 60       # el plan de prueba pide 60 entre mensajes
+
+# Un solo hilo por proceso: los mensajes salen en orden y sin ráfagas.
+_cola = ThreadPoolExecutor(max_workers=1, thread_name_prefix='whatsapp')
 
 
 
@@ -127,40 +143,96 @@ def generar_url_whatsapp_formulario(data):
     return f"https://wa.me/{numero}?text={urllib.parse.quote(mensaje)}"
 
 
-def enviar_whatsapp(telefono, mensaje):
-    """Envía mensaje via API de Wasenderappi."""
-    api_key = settings.WASENDERAPPI_API_KEY
+def enviar_whatsapp(telefono, mensaje, reserva):
+    """Registra el mensaje y lo envía por WaSender en segundo plano.
 
-    if not api_key:
-        logger.warning("WASENDERAPPI_API_KEY no configurada — mensaje no enviado.")
-        return False
-
-    # Formatear teléfono — asegurarse que tenga código de país
-    telefono = telefono.strip().replace(' ', '').replace('-', '')
-    if not telefono.startswith('+'):
-        telefono = f"+{telefono}"
-
+    No espera la respuesta: el resultado queda en EnvioWhatsapp y se ve en el
+    detalle de la reserva en el panel.
+    """
+    envio = EnvioWhatsapp(reserva=reserva, telefono=(telefono or '')[:20])
     try:
-        response = requests.post(
-            'https://www.wasenderapi.com/api/send-message',
-            headers={
-                'Authorization': f'Bearer {api_key}',
-                'Content-Type':  'application/json',
-            },
-            json={
-                'to':   telefono,
-                'text': mensaje,
-            },
-            timeout=10
-        )
+        envio.telefono = normalizar_telefono(telefono)
+    except ValidationError:
+        return _terminar(envio, EnvioWhatsapp.Estado.FALLIDO, error='El teléfono del cliente no es válido.')
+    if not settings.WASENDERAPPI_API_KEY:
+        return _terminar(envio, EnvioWhatsapp.Estado.FALLIDO, error='Falta configurar WASENDERAPPI_API_KEY.')
 
-        if response.status_code == 200:
-            logger.info(f"WhatsApp enviado correctamente a {telefono}")
-            return True
+    envio.save()
+    transaction.on_commit(lambda: _cola.submit(_enviar_en_segundo_plano, envio.pk, mensaje))
+    return envio
+
+
+def _terminar(envio, estado, msg_id='', error=''):
+    envio.estado = estado
+    envio.msg_id = str(msg_id or '')[:50]
+    envio.error = error[:255]
+    envio.save()
+    if estado == EnvioWhatsapp.Estado.FALLIDO:
+        logger.error('WhatsApp de la reserva #%s no enviado: %s', envio.reserva_id, error)
+    return envio
+
+
+def _enviar_en_segundo_plano(envio_id, mensaje):
+    """Lo que corre en el hilo: nada debe escapar y la conexión se cierra."""
+    try:
+        envio = EnvioWhatsapp.objects.filter(pk=envio_id).first()
+        if envio:  # pudo borrarse junto con la reserva
+            _enviar(envio, mensaje)
+    except Exception as e:
+        logger.exception('Error enviando el WhatsApp %s', envio_id)
+        EnvioWhatsapp.objects.filter(pk=envio_id, estado=EnvioWhatsapp.Estado.PENDIENTE).update(
+            estado=EnvioWhatsapp.Estado.FALLIDO, error=f'Error interno ({type(e).__name__}).')
+    finally:
+        connection.close()
+
+
+def _enviar(envio, mensaje):
+    """Envía y, si WaSender pide esperar (429) o no se logró conectar, reintenta.
+
+    Otros fallos no se reintentan: tras un corte a mitad de la respuesta el
+    mensaje pudo haber salido, y el cliente lo recibiría dos veces.
+    """
+    Estado = EnvioWhatsapp.Estado
+    for intento in range(1, MAX_INTENTOS + 1):
+        # Un mensaje más nuevo de la misma reserva ya dice lo vigente: no
+        # enviar una confirmación atrasada después de una cancelación.
+        if EnvioWhatsapp.objects.filter(reserva_id=envio.reserva_id, pk__gt=envio.pk).exists():
+            return _terminar(envio, Estado.REEMPLAZADO)
+
+        espera = ESPERA_POR_DEFECTO
+        try:
+            respuesta = requests.post(
+                URL_ENVIO,
+                headers={'Authorization': f'Bearer {settings.WASENDERAPPI_API_KEY}'},
+                json={'to': envio.telefono, 'text': mensaje},
+                timeout=(5, 20),
+            )
+        except requests.exceptions.ConnectTimeout:
+            error = 'No se pudo conectar con WaSender.'
+        except requests.exceptions.RequestException as e:
+            return _terminar(envio, Estado.FALLIDO, error=f'Se cortó la conexión con WaSender ({type(e).__name__}).')
         else:
-            logger.error(f"Error Wasenderappi {response.status_code}: {response.text}")
-            return False
+            try:
+                datos = respuesta.json()
+            except ValueError:
+                datos = {}
+            if not isinstance(datos, dict):
+                datos = {}
 
-    except requests.exceptions.RequestException as e:
-        logger.error(f"Error de conexión con Wasenderappi: {e}")
-        return False
+            if respuesta.ok and datos.get('success') is not False:
+                info = datos.get('data')
+                return _terminar(envio, Estado.ENVIADO, msg_id=info.get('msgId') if isinstance(info, dict) else '')
+
+            error = f"WaSender respondió {respuesta.status_code}: {datos.get('message') or 'sin detalle'}"
+            if respuesta.status_code != 429:
+                return _terminar(envio, Estado.FALLIDO, error=error)
+            try:
+                espera = min(max(int(datos.get('retry_after') or espera), 1), ESPERA_MAXIMA)
+            except (TypeError, ValueError):
+                pass
+
+        if intento < MAX_INTENTOS:
+            connection.close()  # no retener la conexión a la base mientras espera
+            time.sleep(espera)
+
+    return _terminar(envio, Estado.FALLIDO, error=error)

@@ -4,6 +4,8 @@ import unicodedata
 from django.db import models
 from django.core.exceptions import ValidationError
 
+from .telefonos import normalizar_telefono
+
 class Cliente(models.Model):
     nombre = models.CharField(max_length=100)
     documento = models.CharField(max_length=20, unique=True)
@@ -12,6 +14,13 @@ class Cliente(models.Model):
 
     def __str__(self):
         return f"{self.nombre} ({self.documento})"
+
+    def clean(self):
+        super().clean()
+        try:
+            self.telefono = normalizar_telefono(self.telefono)
+        except ValidationError as e:
+            raise ValidationError({'telefono': e.messages})
     
     class Meta:
         verbose_name = "Cliente"

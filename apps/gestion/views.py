@@ -118,14 +118,18 @@ class NuevaReservaAdminView(AdminRequiredMixin, View):
         try:
             ReservaService().crear_reserva(request.POST)
             return redirect('reservas_list')
-        except Exception:
-            logger.exception("Error creando reserva desde el panel de gestión")
+        except Exception as exc:
+            if isinstance(exc, ValidationError):
+                error = ' '.join(exc.messages)
+            else:
+                logger.exception("Error creando reserva desde el panel de gestión")
+                error = 'No se pudo crear la reserva. Revisa los datos ingresados e intenta de nuevo.'
             context = {
                 'cabanas':             Cabana.objects.filter(activa=True),
                 'tarifas':             Tarifa.objects.select_related('plan', 'temporada').all(),
                 'extras':              Extra.objects.filter(activo=True),
                 'clientes':            Cliente.objects.all(),
-                'error':               'No se pudo crear la reserva. Revisa los datos ingresados e intenta de nuevo.',
+                'error':               error,
                 'form_data':           request.POST,
                 'extras_seleccionados': request.POST.getlist('extras'),
             }
