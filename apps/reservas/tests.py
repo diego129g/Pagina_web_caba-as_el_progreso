@@ -220,7 +220,7 @@ class ReservaServiceTests(TestCase):
         service.editar_reserva(reserva, self._datos(nombre='Nombre Correcto', telefono='3110000000'))
         cliente = Cliente.objects.get(pk=reserva.cliente_id)
         self.assertEqual(cliente.nombre, 'Nombre Correcto')
-        self.assertEqual(cliente.telefono, '3110000000')
+        self.assertEqual(cliente.telefono, '+573110000000')
         self.assertEqual(Cliente.objects.count(), 1)
 
     @patch('apps.reservas.services.enviar_whatsapp')

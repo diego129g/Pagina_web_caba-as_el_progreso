@@ -39,7 +39,7 @@ class ReservaListCreateAPIView(generics.ListCreateAPIView):
         # la transacción porque es I/O externo, y un fallo del envío no
         # debe impedir crear la reserva.
         try:
-            enviar_whatsapp(reserva.cliente.telefono, generar_mensaje_reserva(reserva))
+            enviar_whatsapp(reserva.cliente.telefono, generar_mensaje_reserva(reserva), reserva=reserva)
         except Exception:
             logger.exception("Error notificando por WhatsApp la reserva #%s", reserva.id)
 
@@ -69,7 +69,7 @@ class ReservaDetailView(generics.RetrieveUpdateDestroyAPIView):
             else:
                 mensaje = None
             if mensaje:
-                enviar_whatsapp(reserva.cliente.telefono, mensaje)
+                enviar_whatsapp(reserva.cliente.telefono, mensaje, reserva=reserva)
         except Exception:
             logger.exception("Error notificando por WhatsApp la reserva #%s", reserva.id)
 

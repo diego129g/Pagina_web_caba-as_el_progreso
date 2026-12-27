@@ -6,6 +6,7 @@ from django.db import transaction
 from django.utils.dateparse import parse_date
 
 from .models import Cabana, Cliente, Reserva, ReservaExtra, Tarifa
+from .telefonos import normalizar_telefono
 from apps.notificaciones.whatsapp import enviar_whatsapp, generar_mensaje_reserva
 
 logger = logging.getLogger(__name__)
@@ -41,7 +42,7 @@ class ReservaService:
                 documento=data.get('documento'),
                 defaults={
                     'nombre':   data.get('nombre'),
-                    'telefono': data.get('telefono'),
+                    'telefono': normalizar_telefono(data.get('telefono')),
                 }
             )
 
@@ -84,7 +85,7 @@ class ReservaService:
         try:
             telefono = reserva.cliente.telefono
             mensaje  = generar_mensaje_reserva(reserva)
-            enviar_whatsapp(telefono, mensaje)
+            enviar_whatsapp(telefono, mensaje, reserva=reserva)
         except Exception:
             logger.exception("Error notificando por WhatsApp la reserva #%s", reserva.id)
 
@@ -141,7 +142,7 @@ class ReservaService:
             else:
                 mensaje = None
             if mensaje:
-                enviar_whatsapp(telefono, mensaje)
+                enviar_whatsapp(telefono, mensaje, reserva=reserva)
         except Exception:
             logger.exception("Error notificando por WhatsApp la reserva #%s", reserva.id)
 

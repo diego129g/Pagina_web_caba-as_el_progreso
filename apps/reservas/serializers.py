@@ -4,6 +4,7 @@ from apps.reservas.models import Plan, Extra, Temporada,Cabana
 from rest_framework import serializers
 from django.core.exceptions import ValidationError as DjangoValidationError
 from .models import Reserva, ReservaExtra, Cliente, Cabana, Tarifa, Extra
+from .telefonos import normalizar_telefono
 
 
 class ReservaExtraSerializer(serializers.ModelSerializer):
@@ -175,3 +176,9 @@ class ClienteSerializer(serializers.ModelSerializer):
         if not value:
             raise serializers.ValidationError('El nombre es obligatorio.')
         return value
+
+    def validate_telefono(self, value):
+        try:
+            return normalizar_telefono(value)
+        except DjangoValidationError as e:
+            raise serializers.ValidationError(e.messages)
